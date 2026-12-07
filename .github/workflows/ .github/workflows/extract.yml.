@@ -1,0 +1,27 @@
+name: Extract Android Source
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract project ZIP
+        run: |
+          set -e
+          ZIP="$(ls -1 *.zip | head -n 1)"
+          echo "Using $ZIP"
+          mkdir "$RUNNER_TEMP/x"
+          unzip -q "$ZIP" -d "$RUNNER_TEMP/x"
+          rm -rf "$RUNNER_TEMP/x/learn-slovenian-academy/.github"
+          cp -a "$RUNNER_TEMP/x/learn-slovenian-academy/." .
+          rm -f -- "$ZIP"
+      - name: Commit extracted source
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Extract Android project source"
+          git push
